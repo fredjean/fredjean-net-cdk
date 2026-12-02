@@ -27,7 +27,7 @@ flowchart TB
         end
         
         subgraph "Backend"
-            Lambda[Contact Form Lambda<br/>Node 22.x + ES Modules]
+            Lambda[Contact Form Lambda<br/>Node 24.x + ES Modules]
             LambdaURL[Lambda Function URL<br/>/rest/*]
             SES[Amazon SES<br/>Email Service]
         end
@@ -65,7 +65,7 @@ flowchart TB
 ### Core Infrastructure
 - ✅ **S3** for static website hosting with versioning and encryption
 - ✅ **CloudFront** CDN with security headers (CSP, HSTS, X-Frame-Options)
-- ✅ **Lambda Function URL** for serverless contact form (Node.js 22.x)
+- ✅ **Lambda Function URL** for serverless contact form (Node.js 24.x)
 - ✅ **CloudFront Functions** for directory index rewriting (clean URLs)
 - ✅ **Origin Access Control** (OAC) for secure S3 access
 - ✅ **ACM SSL/TLS certificates** (optional)
@@ -247,7 +247,7 @@ aws cloudfront create-invalidation \
 The stack includes a production-ready contact form Lambda function:
 
 ### Features
-- **Modern ES Modules** (`.mjs`) with Node.js 22.x runtime
+- **Modern ES Modules** (`.mjs`) with Node.js 24.x runtime
 - **Comprehensive validation** with field-specific error messages
 - **Input sanitization** against injection attacks
 - **SES email integration** with configurable addresses
