@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { handler } from './index.mjs';
+import { createHandler } from './index.mjs';
 
 describe('Contact Form Lambda - Spam Detection ENABLED', () => {
   let mockSESClient;
@@ -55,7 +55,7 @@ describe('Contact Form Lambda - Spam Detection ENABLED', () => {
       },
     };
 
-    const response = await handler(event, mockContext, mockSESClient, spamBedrockClient, mockDynamoClient);
+    const response = await createHandler({ sesClient: mockSESClient, bedrockClient: spamBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
     expect(response.statusCode).toBe(200); // Always 200 OK
     expect(JSON.parse(response.body)).toEqual({
@@ -86,7 +86,7 @@ describe('Contact Form Lambda - Spam Detection ENABLED', () => {
       }),
     };
 
-    const response = await handler(event, mockContext, mockSESClient, gibberishBedrockClient, mockDynamoClient);
+    const response = await createHandler({ sesClient: mockSESClient, bedrockClient: gibberishBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
     expect(response.statusCode).toBe(200);
     expect(mockSESClient.send).not.toHaveBeenCalled();
@@ -113,7 +113,7 @@ describe('Contact Form Lambda - Spam Detection ENABLED', () => {
       }),
     };
 
-    const response = await handler(event, mockContext, mockSESClient, lowConfidenceBedrockClient, mockDynamoClient);
+    const response = await createHandler({ sesClient: mockSESClient, bedrockClient: lowConfidenceBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
     expect(response.statusCode).toBe(200);
     expect(mockSESClient.send).toHaveBeenCalledTimes(1); // Email sent despite SPAM classification
@@ -140,7 +140,7 @@ describe('Contact Form Lambda - Spam Detection ENABLED', () => {
       }),
     };
 
-    const response = await handler(event, mockContext, mockSESClient, salesBedrockClient, mockDynamoClient);
+    const response = await createHandler({ sesClient: mockSESClient, bedrockClient: salesBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
     expect(response.statusCode).toBe(200); // Always 200 OK
     expect(JSON.parse(response.body)).toEqual({
@@ -171,7 +171,7 @@ describe('Contact Form Lambda - Spam Detection ENABLED', () => {
       }),
     };
 
-    const response = await handler(event, mockContext, mockSESClient, lowConfidenceSalesBedrockClient, mockDynamoClient);
+    const response = await createHandler({ sesClient: mockSESClient, bedrockClient: lowConfidenceSalesBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
     expect(response.statusCode).toBe(200);
     expect(mockSESClient.send).toHaveBeenCalledTimes(1); // Email sent (below threshold)
@@ -192,7 +192,7 @@ describe('Contact Form Lambda - Spam Detection ENABLED', () => {
       }),
     };
 
-    const response = await handler(event, mockContext, mockSESClient, mockBedrockClient, mockDynamoClient);
+    const response = await createHandler({ sesClient: mockSESClient, bedrockClient: mockBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
     expect(response.statusCode).toBe(200);
     const sentCommand = mockSESClient.send.mock.calls[0][0];
@@ -217,7 +217,7 @@ describe('Contact Form Lambda - Spam Detection ENABLED', () => {
       }),
     };
 
-    const response = await handler(event, mockContext, mockSESClient, failingBedrockClient, mockDynamoClient);
+    const response = await createHandler({ sesClient: mockSESClient, bedrockClient: failingBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
     expect(response.statusCode).toBe(200);
     expect(mockSESClient.send).toHaveBeenCalledTimes(1); // Email sent (fail-open)
@@ -249,7 +249,7 @@ describe('Contact Form Lambda - Spam Detection ENABLED', () => {
       }),
     };
 
-    const response = await handler(event, mockContext, mockSESClient, spamBedrockClient, mockDynamoClient);
+    const response = await createHandler({ sesClient: mockSESClient, bedrockClient: spamBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
     // Always 200 to avoid revealing detection mechanism
     expect(response.statusCode).toBe(200);
@@ -284,7 +284,7 @@ describe('Contact Form Lambda - Spam Detection ENABLED', () => {
       }),
     };
 
-    const response = await handler(event, mockContext, mockSESClient, spamBedrockClient, failingDynamoClient);
+    const response = await createHandler({ sesClient: mockSESClient, bedrockClient: spamBedrockClient, dynamoClient: failingDynamoClient })(event, mockContext);
 
     // Should still return 200 and block the email
     expect(response.statusCode).toBe(200);
@@ -302,7 +302,7 @@ describe('Contact Form Lambda - Spam Detection ENABLED', () => {
       }),
     };
 
-    await handler(event, mockContext, mockSESClient, mockBedrockClient, mockDynamoClient);
+    await createHandler({ sesClient: mockSESClient, bedrockClient: mockBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
     expect(mockBedrockClient.send).toHaveBeenCalledTimes(1); // Bedrock called
   });

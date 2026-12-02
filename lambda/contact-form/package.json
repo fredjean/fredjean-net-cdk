@@ -20,5 +20,8 @@
   "devDependencies": {
     "vitest": "^2.0.0",
     "@vitest/coverage-v8": "^2.0.0"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

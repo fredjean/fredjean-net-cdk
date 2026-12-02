@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
   handler,
+  createHandler,
   validateField,
   validateContactForm,
   generateSubject,
@@ -458,7 +459,7 @@ describe('Contact Form Lambda', () => {
         }),
       };
 
-      const response = await handler(event, mockContext, mockSESClient, mockBedrockClient, mockDynamoClient);
+      const response = await createHandler({ sesClient: mockSESClient, bedrockClient: mockBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
       expect(response.statusCode).toBe(200);
       expect(JSON.parse(response.body)).toEqual({
@@ -479,7 +480,7 @@ describe('Contact Form Lambda', () => {
         },
       };
 
-      const response = await handler(event, mockContext, mockSESClient, mockBedrockClient, mockDynamoClient);
+      const response = await createHandler({ sesClient: mockSESClient, bedrockClient: mockBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
       expect(response.statusCode).toBe(200);
       expect(JSON.parse(response.body)).toEqual({
@@ -500,7 +501,7 @@ describe('Contact Form Lambda', () => {
         },
       };
 
-      const response = await handler(event, mockContext, mockSESClient, mockBedrockClient, mockDynamoClient);
+      const response = await createHandler({ sesClient: mockSESClient, bedrockClient: mockBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
       expect(response.statusCode).toBe(200);
       expect(JSON.parse(response.body)).toEqual({
@@ -516,7 +517,7 @@ describe('Contact Form Lambda', () => {
         body: null,
       };
 
-      const response = await handler(event, mockContext, mockSESClient, mockBedrockClient, mockDynamoClient);
+      const response = await createHandler({ sesClient: mockSESClient, bedrockClient: mockBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
       expect(response.statusCode).toBe(200);
       expect(mockSESClient.send).not.toHaveBeenCalled();
@@ -527,7 +528,7 @@ describe('Contact Form Lambda', () => {
         body: 'not valid json',
       };
 
-      const response = await handler(event, mockContext, mockSESClient, mockBedrockClient, mockDynamoClient);
+      const response = await createHandler({ sesClient: mockSESClient, bedrockClient: mockBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
       expect(response.statusCode).toBe(400);
       expect(JSON.parse(response.body)).toEqual({
@@ -545,7 +546,7 @@ describe('Contact Form Lambda', () => {
         }),
       };
 
-      const response = await handler(event, mockContext, mockSESClient, mockBedrockClient, mockDynamoClient);
+      const response = await createHandler({ sesClient: mockSESClient, bedrockClient: mockBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
       expect(response.statusCode).toBe(400);
       const body = JSON.parse(response.body);
@@ -564,7 +565,7 @@ describe('Contact Form Lambda', () => {
         }),
       };
 
-      const response = await handler(event, mockContext, mockSESClient, mockBedrockClient, mockDynamoClient);
+      const response = await createHandler({ sesClient: mockSESClient, bedrockClient: mockBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
       expect(response.statusCode).toBe(400);
       const body = JSON.parse(response.body);
@@ -582,7 +583,7 @@ describe('Contact Form Lambda', () => {
         }),
       };
 
-      const response = await handler(event, mockContext, mockSESClient, mockBedrockClient, mockDynamoClient);
+      const response = await createHandler({ sesClient: mockSESClient, bedrockClient: mockBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
       expect(response.statusCode).toBe(400);
       const body = JSON.parse(response.body);
@@ -602,7 +603,7 @@ describe('Contact Form Lambda', () => {
         }),
       };
 
-      const response = await handler(event, mockContext, mockSESClient, mockBedrockClient, mockDynamoClient);
+      const response = await createHandler({ sesClient: mockSESClient, bedrockClient: mockBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
       expect(response.statusCode).toBe(500);
       expect(JSON.parse(response.body)).toEqual({
@@ -620,7 +621,7 @@ describe('Contact Form Lambda', () => {
         }),
       };
 
-      const response = await handler(event, mockContext, mockSESClient, mockBedrockClient, mockDynamoClient);
+      const response = await createHandler({ sesClient: mockSESClient, bedrockClient: mockBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
       expect(response.headers).toHaveProperty('Access-Control-Allow-Origin');
       expect(response.headers).toHaveProperty('Access-Control-Allow-Headers');
@@ -638,7 +639,7 @@ describe('Contact Form Lambda', () => {
         }),
       };
 
-      await handler(event, mockContext, mockSESClient, mockBedrockClient, mockDynamoClient);
+      await createHandler({ sesClient: mockSESClient, bedrockClient: mockBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
       expect(mockSESClient.send).toHaveBeenCalled();
       const sentCommand = mockSESClient.send.mock.calls[0][0];
@@ -656,7 +657,7 @@ describe('Contact Form Lambda', () => {
         }),
       };
 
-      await handler(event, mockContext, mockSESClient, mockBedrockClient, mockDynamoClient);
+      await createHandler({ sesClient: mockSESClient, bedrockClient: mockBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
       expect(console.log).toHaveBeenCalled();
       const logCalls = console.log.mock.calls;
@@ -680,7 +681,7 @@ describe('Contact Form Lambda', () => {
         }),
       };
 
-      await handler(event, lambdaContext, mockSESClient, mockBedrockClient, mockDynamoClient);
+      await createHandler({ sesClient: mockSESClient, bedrockClient: mockBedrockClient, dynamoClient: mockDynamoClient })(event, lambdaContext);
 
       expect(console.log).toHaveBeenCalled();
       const logCalls = console.log.mock.calls;
@@ -689,7 +690,7 @@ describe('Contact Form Lambda', () => {
       )).toBe(true);
     });
 
-    it('should create SES client when sesClient parameter is undefined', async () => {
+    it('should create AWS clients when none are injected', async () => {
       // Simulate Lambda runtime not passing third parameter
       const event = {
         body: JSON.stringify({
@@ -700,7 +701,7 @@ describe('Contact Form Lambda', () => {
         }),
       };
 
-      // Don't pass sesClient parameter (undefined)
+      // The exported handler uses real AWS clients
       const response = await handler(event, mockContext);
 
       // In test environment without AWS credentials, the SDK may still work
@@ -713,9 +714,9 @@ describe('Contact Form Lambda', () => {
       expect([200, 500]).toContain(response.statusCode);
     });
 
-    it('should handle sesClient parameter being a function (Lambda runtime quirk)', async () => {
-      // This tests the fix for the bug where Lambda sometimes passes a function
-      const functionParam = () => {}; // Simulate Lambda passing a function
+    it('should ignore extra arguments from the runtime (e.g. a legacy callback)', async () => {
+      // Older runtimes passed a callback as the third argument; it must not be used as a client
+      const functionParam = () => {};
 
       const event = {
         body: JSON.stringify({
@@ -726,10 +727,10 @@ describe('Contact Form Lambda', () => {
         }),
       };
 
-      // Pass a function instead of an object
+      // Pass a function as an extra third argument
       const response = await handler(event, mockContext, functionParam);
 
-      // Should handle gracefully by detecting it's not an object and creating new SES client
+      // The extra argument is ignored and real clients are created
       // The key is it doesn't crash with "sesClient.send is not a function"
       expect(response).toHaveProperty('statusCode');
       expect(response).toHaveProperty('headers');
@@ -751,7 +752,7 @@ describe('Contact Form Lambda', () => {
         }),
       };
 
-      const response = await handler(event, mockContext, customMockClient, mockBedrockClient, mockDynamoClient);
+      const response = await createHandler({ sesClient: customMockClient, bedrockClient: mockBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
       expect(response.statusCode).toBe(200);
       expect(customMockClient.send).toHaveBeenCalledTimes(1);
@@ -772,7 +773,7 @@ describe('Contact Form Lambda', () => {
       };
 
       // Test with null context
-      const response = await handler(event, null, mockSESClient, mockBedrockClient, mockDynamoClient);
+      const response = await createHandler({ sesClient: mockSESClient, bedrockClient: mockBedrockClient, dynamoClient: mockDynamoClient })(event, null);
 
       expect(response.statusCode).toBe(200);
       expect(mockSESClient.send).toHaveBeenCalled();
@@ -805,7 +806,7 @@ describe('Contact Form Lambda', () => {
         functionName: 'contact-form-function',
       };
 
-      const response = await handler(functionUrlEvent, lambdaContext, mockSESClient, mockBedrockClient, mockDynamoClient);
+      const response = await createHandler({ sesClient: mockSESClient, bedrockClient: mockBedrockClient, dynamoClient: mockDynamoClient })(functionUrlEvent, lambdaContext);
 
       expect(response.statusCode).toBe(200);
       expect(mockSESClient.send).toHaveBeenCalledTimes(1);
@@ -821,7 +822,7 @@ describe('Contact Form Lambda', () => {
         }),
       };
 
-      const response = await handler(event, mockContext, mockSESClient, mockBedrockClient, mockDynamoClient);
+      const response = await createHandler({ sesClient: mockSESClient, bedrockClient: mockBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
       expect(response.statusCode).toBe(200);
       expect(mockSESClient.send).toHaveBeenCalledTimes(1);
@@ -839,7 +840,7 @@ describe('Contact Form Lambda', () => {
         }),
       };
 
-      const response = await handler(event, mockContext, mockSESClient, mockBedrockClient, mockDynamoClient);
+      const response = await createHandler({ sesClient: mockSESClient, bedrockClient: mockBedrockClient, dynamoClient: mockDynamoClient })(event, mockContext);
 
       expect(response.statusCode).toBe(200);
       const sentCommand = mockSESClient.send.mock.calls[0][0];
