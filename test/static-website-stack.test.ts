@@ -446,7 +446,7 @@ describe('StaticWebsiteStack', () => {
       const template = Template.fromStack(stack);
 
       template.hasResourceProperties('AWS::Lambda::Function', {
-        Runtime: 'nodejs22.x',
+        Runtime: 'nodejs24.x',
         Handler: 'index.handler',
         Timeout: 20,
         MemorySize: 256,
@@ -628,16 +628,16 @@ describe('StaticWebsiteStack', () => {
         const stack = new StaticWebsiteStack(app, 'TestStack');
         const template = Template.fromStack(stack);
 
-        // Should have 2 Lambda permissions: InvokeFunctionUrl (auto-created) and InvokeFunction (explicit)
+        // Should have 2 Lambda permissions, both auto-created by addFunctionUrl: InvokeFunctionUrl and InvokeFunction
         template.resourceCountIs('AWS::Lambda::Permission', 2);
       });
 
-      test('Lambda has explicit InvokeFunction permission for Function URL', () => {
+      test('Lambda has InvokeFunction permission for Function URL', () => {
         const app = new cdk.App();
         const stack = new StaticWebsiteStack(app, 'TestStack');
         const template = Template.fromStack(stack);
 
-        // Verify the explicit InvokeFunction permission exists
+        // Verify the auto-created InvokeFunction permission exists
         template.hasResourceProperties('AWS::Lambda::Permission', {
           Action: 'lambda:InvokeFunction',
           Principal: '*',
@@ -689,7 +689,7 @@ describe('StaticWebsiteStack', () => {
         });
       });
 
-      test('InvokeFunction permission has correct logical ID', () => {
+      test('InvokeFunction permission exists', () => {
         const app = new cdk.App();
         const stack = new StaticWebsiteStack(app, 'TestStack');
         const template = Template.fromStack(stack);
@@ -700,7 +700,6 @@ describe('StaticWebsiteStack', () => {
         );
 
         expect(invokePermissionKey).toBeDefined();
-        expect(invokePermissionKey).toContain('InvokeFunctionPermission');
       });
     });
   });

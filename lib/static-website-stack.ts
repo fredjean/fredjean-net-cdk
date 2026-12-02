@@ -109,7 +109,7 @@ export class StaticWebsiteStack extends cdk.Stack {
 
     // Lambda function for contact form (must be created before CloudFront distribution)
     this.contactFormFunction = new lambda.Function(this, 'ContactFormFunction', {
-      runtime: lambda.Runtime.NODEJS_22_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       handler: 'index.handler',
       code: lambda.Code.fromAsset(path.join(__dirname, '../lambda/contact-form'), {
         exclude: ['*.test.mjs', 'coverage', 'README.md', 'README-old.md', 'vitest.config.*'],
@@ -182,13 +182,9 @@ export class StaticWebsiteStack extends cdk.Stack {
       },
     });
 
-    // Add explicit lambda:InvokeFunction permission for Function URL
-    // Required as part of AWS's new authorization model (effective Nov 2026)
-    // Function URLs now require both InvokeFunctionUrl and InvokeFunction permissions
-    this.contactFormFunction.addPermission('InvokeFunctionPermission', {
-      principal: new iam.AnyPrincipal(),
-      action: 'lambda:InvokeFunction',
-    });
+    // Note: addFunctionUrl with authType NONE automatically creates both the
+    // lambda:InvokeFunctionUrl and lambda:InvokeFunction permissions required by
+    // AWS's new Function URL authorization model, so no explicit addPermission is needed.
 
     // Extract domain from Function URL (remove https:// and trailing /)
     const functionUrlDomain = cdk.Fn.select(2, cdk.Fn.split('/', functionUrl.url));
