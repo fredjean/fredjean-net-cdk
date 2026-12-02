@@ -623,7 +623,7 @@ describe('StaticWebsiteStack', () => {
     });
 
     describe('Lambda Function URL Permissions', () => {
-      test('creates Lambda permission for InvokeFunctionUrl', () => {
+      test('creates exactly two Lambda permissions for the Function URL', () => {
         const app = new cdk.App();
         const stack = new StaticWebsiteStack(app, 'TestStack');
         const template = Template.fromStack(stack);
@@ -641,6 +641,7 @@ describe('StaticWebsiteStack', () => {
         template.hasResourceProperties('AWS::Lambda::Permission', {
           Action: 'lambda:InvokeFunction',
           Principal: '*',
+          InvokedViaFunctionUrl: true,
         });
       });
 
