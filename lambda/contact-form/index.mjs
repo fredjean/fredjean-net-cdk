@@ -309,13 +309,12 @@ async function sendEmail(contactData, sesClient, classificationResult = null) {
 }
 
 /**
- * Main Lambda handler
+ * Request handling, with AWS clients supplied by the caller (or created on demand)
  */
-export async function handler(event, context, sesClient, bedrockClient, dynamoClient) {
-  // Use injected clients for testing, or create new ones
-  const sesClientInstance = (sesClient && typeof sesClient === 'object') ? sesClient : new SESClient({ region: CONFIG.region });
-  const bedrockClientInstance = (bedrockClient && typeof bedrockClient === 'object') ? bedrockClient : new BedrockRuntimeClient({ region: CONFIG.region });
-  const dynamoClientInstance = (dynamoClient && typeof dynamoClient === 'object') ? dynamoClient : DynamoDBDocumentClient.from(new DynamoDBClient({ region: CONFIG.region }));
+async function handleRequest(event, context, { sesClient, bedrockClient, dynamoClient }) {
+  const sesClientInstance = sesClient ?? new SESClient({ region: CONFIG.region });
+  const bedrockClientInstance = bedrockClient ?? new BedrockRuntimeClient({ region: CONFIG.region });
+  const dynamoClientInstance = dynamoClient ?? DynamoDBDocumentClient.from(new DynamoDBClient({ region: CONFIG.region }));
 
   // Add request ID to all logs
   const requestId = context?.awsRequestId || context?.requestId || 'local';
@@ -439,6 +438,19 @@ export async function handler(event, context, sesClient, bedrockClient, dynamoCl
     });
   }
 }
+
+/**
+ * Build a Lambda handler with the given AWS clients (used by tests to inject mocks).
+ * Any client that is not supplied is created on demand.
+ */
+export function createHandler(clients = {}) {
+  return (event, context) => handleRequest(event, context, clients);
+}
+
+/**
+ * Main Lambda handler. Async-only, as required by the Node.js 24 runtime.
+ */
+export const handler = createHandler();
 
 // Export functions for testing
 export { 
